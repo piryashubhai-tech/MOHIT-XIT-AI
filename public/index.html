@@ -185,22 +185,6 @@ button{cursor:pointer;font:inherit}
 
 <body>
 
-<div class="auth-screen" id="authScreen">
- <div class="auth-card">
-  <div class="logo" style="margin:auto auto 18px">MX</div>
-  <h1 class="gradient">MOHIT XIT AI</h1>
-  <p id="authSubtitle">अपने अकाउंट में Login करें</p>
-  <form id="authForm">
-   <input id="authUsername" placeholder="Username" minlength="3" maxlength="24" required autocomplete="username">
-   <input id="authPassword" type="password" placeholder="Password (8–72 characters)" minlength="8" maxlength="72" required autocomplete="current-password">
-   <p class="auth-error" id="authError"></p>
-   <button type="submit" id="authSubmit">Login</button>
-  </form>
-  <button class="auth-switch" type="button" id="authToggle">नया अकाउंट बनाएँ · Sign Up</button>
- </div>
-</div>
-
-
 <aside class="sidebar">
  <div class="brand">
   <div class="logo">MX</div>
@@ -279,95 +263,15 @@ button{cursor:pointer;font:inherit}
 <script>
 
 
-const authScreen = document.getElementById("authScreen");
-const authForm = document.getElementById("authForm");
-const authUsername = document.getElementById("authUsername");
-const authPassword = document.getElementById("authPassword");
-const authError = document.getElementById("authError");
-const authSubmit = document.getElementById("authSubmit");
-const authToggle = document.getElementById("authToggle");
-const authSubtitle = document.getElementById("authSubtitle");
 
-let authMode = "login";
-let loggedInUser = null;
-
-function showAuth() {
-  document.querySelector(".sidebar").style.display = "none";
-  document.querySelector(".main").style.display = "none";
-  authScreen.style.display = "flex";
-}
-
-function showApp() {
-  authScreen.style.display = "none";
-  document.querySelector(".sidebar").style.display = "";
-  document.querySelector(".main").style.display = "";
-}
-
-authToggle.addEventListener("click", () => {
-  authMode = authMode === "login" ? "register" : "login";
-  authSubtitle.textContent = authMode === "login"
-    ? "अपने अकाउंट में Login करें"
-    : "नया अकाउंट बनाएँ";
-  authSubmit.textContent = authMode === "login" ? "Login" : "Sign Up";
-  authToggle.textContent = authMode === "login"
-    ? "नया अकाउंट बनाएँ · Sign Up"
-    : "पहले से अकाउंट है? Login करें";
-  authPassword.autocomplete = authMode === "login"
-    ? "current-password" : "new-password";
-  authError.textContent = "";
-});
-
-authForm.addEventListener("submit", async event => {
-  event.preventDefault();
-  authError.textContent = "";
-  authSubmit.disabled = true;
-  authSubmit.textContent = "Please wait...";
-
-  try {
-    const endpoint = authMode === "login" ? "/api/login" : "/api/register";
-    const response = await fetch(endpoint, {
-      method: "POST",
-      credentials: "same-origin",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({
-        username: authUsername.value.trim(),
-        password: authPassword.value
-      })
-    });
-
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || "Authentication failed");
-
-    loggedInUser = data.user;
-    authPassword.value = "";
-    showApp();
-    await initChatApp();
-  } catch (error) {
-    authError.textContent = error.message;
-  } finally {
-    authSubmit.disabled = false;
-    authSubmit.textContent = authMode === "login" ? "Login" : "Sign Up";
+const GUEST_ID = (() => {
+  let id = localStorage.getItem("mohit_xit_guest_id");
+  if (!id) {
+    id = crypto.randomUUID();
+    localStorage.setItem("mohit_xit_guest_id", id);
   }
-});
-
-async function checkLogin() {
-  try {
-    const response = await fetch("/api/me", {credentials: "same-origin"});
-    if (!response.ok) {
-      showAuth();
-      return false;
-    }
-    const data = await response.json();
-    loggedInUser = data.user;
-    showApp();
-    return true;
-  } catch {
-    showAuth();
-    authError.textContent = "Server से कनेक्शन नहीं हो पाया।";
-    return false;
-  }
-}
-
+  return id;
+})();
 const form = document.getElementById("form");
 const input = document.getElementById("message");
 const send = document.getElementById("send");
@@ -396,10 +300,15 @@ async function api(url, options = {}) {
     credentials: "same-origin",
     headers: {
       "Content-Type": "application/json",
+      "X-Guest-ID": GUEST_ID,
       ...(options.headers || {})
     }
   });
 
+  const contentType = response.headers.get("content-type") || "";
+  if (!contentType.includes("application/json")) {
+    throw new Error("Server ने JSON के बजाय HTML भेजा। API URL या deployment जाँचें।");
+  }
   const data = await response.json();
   if (!response.ok) throw new Error(data.error || "Request failed");
   return data;
@@ -674,7 +583,7 @@ async function askAI(value) {
     const response = await fetch("/api/chat/stream", {
       method: "POST",
       credentials: "same-origin",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "X-Guest-ID": GUEST_ID },
       body: JSON.stringify({
         message,
         history: history.slice(0, -1).slice(-10)
@@ -773,29 +682,8 @@ async function initChatApp() {
   }
 }
 
-const logoutButton = document.createElement("button");
-logoutButton.textContent = "Logout";
-logoutButton.className = "icon-btn";
-document.querySelector(".topbar").appendChild(logoutButton);
 
-logoutButton.addEventListener("click", async () => {
-  try {
-    await api("/api/logout", { method: "POST" });
-    chats = [];
-    history = [];
-    currentChatId = null;
-    messages.innerHTML = "";
-    showAuth();
-  } catch (error) {
-    statusBox.textContent = "● " + error.message;
-  }
-});
-
-(async function startApp() {
-  if (await checkLogin()) {
-    await initChatApp();
-  }
-})();
+(async function startApp() { await initChatApp(); })();
 
 
 </script>

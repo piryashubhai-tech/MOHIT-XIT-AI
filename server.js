@@ -15,9 +15,9 @@ import dotenv from "dotenv";
 import { GoogleGenAI } from "@google/genai";
 import { readFile, writeFile, rename } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
-import session from "express-session";
-import bcrypt from "bcryptjs";
-import { DatabaseSync } from "node:sqlite";
+
+
+
 import { mkdir } from "node:fs/promises";
 import { resolve, join } from "node:path";
 
@@ -33,38 +33,18 @@ const DATA_DIR = resolve(
 
 await mkdir(DATA_DIR, { recursive: true });
 
-const db = new DatabaseSync(join(DATA_DIR, "users.sqlite"));
-
-db.exec(`
-  CREATE TABLE IF NOT EXISTS users (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    username TEXT NOT NULL UNIQUE,
-    password_hash TEXT NOT NULL,
-    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-  )
-`);
-
-app.use(session({
-  name: "mohit_xit_session",
-  secret: process.env.SESSION_SECRET,
-  resave: false,
-  saveUninitialized: false,
-  cookie: {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: false,
-    maxAge: 24 * 60 * 60 * 1000
-  }
-}));
-
 app.use(express.static("public"));
 
-function requireLogin(req, res, next) {
-  if (!req.session.user) {
-    return res.status(401).json({ error: "Please login first" });
+function requireGuest(req, res, next) {
+  const id = req.get("x-guest-id") || "";
+  if (!/^[0-9a-f-]{36}$/i.test(id)) {
+    return res.status(400).json({ error: "Invalid guest ID" });
   }
+  req.guestId = id;
   next();
 }
+
+
 
 const ai = process.env.GEMINI_API_KEY
   ? new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY })
@@ -96,110 +76,6 @@ async function saveChats(userId, chats) {
 }
 
 
-// AUTHENTICATION ROUTES
-
-app.post("/api/register", async (req, res) => {
-  try {
-    const username = String(req.body.username || "").trim();
-    const password = String(req.body.password || "");
-
-    if (!/^[a-zA-Z0-9_]{3,24}$/.test(username)) {
-      return res.status(400).json({
-        error: "Username must be 3-24 characters (letters, numbers, underscore)"
-      });
-    }
-
-    if (password.length < 8 || password.length > 72) {
-      return res.status(400).json({
-        error: "Password must be 8-72 characters"
-      });
-    }
-
-    const existing = db.prepare(
-      "SELECT id FROM users WHERE username = ?"
-    ).get(username);
-
-    if (existing) {
-      return res.status(409).json({ error: "Username already exists" });
-    }
-
-    const passwordHash = await bcrypt.hash(password, 12);
-
-    const result = db.prepare(
-      "INSERT INTO users (username, password_hash) VALUES (?, ?)"
-    ).run(username, passwordHash);
-
-    req.session.regenerate((error) => {
-      if (error) {
-        return res.status(500).json({ error: "Session creation failed" });
-      }
-
-      req.session.user = {
-        id: Number(result.lastInsertRowid),
-        username
-      };
-
-      res.status(201).json({
-        success: true,
-        user: req.session.user
-      });
-    });
-  } catch (error) {
-    console.error("Register error:", error.message);
-    res.status(500).json({ error: "Registration failed" });
-  }
-});
-
-app.post("/api/login", async (req, res) => {
-  try {
-    const username = String(req.body.username || "").trim();
-    const password = String(req.body.password || "");
-
-    const user = db.prepare(
-      "SELECT id, username, password_hash FROM users WHERE username = ?"
-    ).get(username);
-
-    if (!user || !(await bcrypt.compare(password, user.password_hash))) {
-      return res.status(401).json({ error: "Invalid username or password" });
-    }
-
-    req.session.regenerate((error) => {
-      if (error) {
-        return res.status(500).json({ error: "Session creation failed" });
-      }
-
-      req.session.user = {
-        id: user.id,
-        username: user.username
-      };
-
-      res.json({ success: true, user: req.session.user });
-    });
-  } catch (error) {
-    console.error("Login error:", error.message);
-    res.status(500).json({ error: "Login failed" });
-  }
-});
-
-app.get("/api/me", (req, res) => {
-  if (!req.session.user) {
-    return res.status(401).json({ error: "Not logged in" });
-  }
-
-  res.json({ user: req.session.user });
-});
-
-app.post("/api/logout", (req, res) => {
-  req.session.destroy((error) => {
-    if (error) {
-      return res.status(500).json({ error: "Logout failed" });
-    }
-
-    res.clearCookie("mohit_xit_session");
-    res.json({ success: true });
-  });
-});
-
 // GEMINI API RETRY HELPER
 async function generateContentWithRetry(ai, request, maxAttempts = 3) {
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
@@ -222,7 +98,7 @@ async function generateContentWithRetry(ai, request, maxAttempts = 3) {
 }
 
 // AI CHAT
-app.post("/api/chat", requireLogin, async (req, res) => {
+app.post("/api/chat", async (req, res) => {
   try {
     if (!ai) {
       return res.status(503).json({ error: "API key not configured" });
@@ -314,7 +190,7 @@ Your goal is to help users build real, reliable software with clear explanations
 
 
 // STREAMING AI CHAT
-app.post("/api/chat/stream", requireLogin, async (req, res) => {
+app.post("/api/chat/stream", async (req, res) => {
   if (!ai) {
     return res.status(503).json({ error: "API key not configured" });
   }
@@ -417,9 +293,9 @@ Your official name is MOHIT XIT AI. You were created by MOHIT XIT.`;
 });
 
 // GET ALL CHATS
-app.get("/api/chats", requireLogin, async (req, res) => {
+app.get("/api/chats", requireGuest, async (req, res) => {
   try {
-    const chats = await readChats(req.session.user.id);
+    const chats = await readChats(req.guestId);
     res.json(chats);
   } catch {
     res.status(500).json({ error: "Could not load chats" });
@@ -427,9 +303,9 @@ app.get("/api/chats", requireLogin, async (req, res) => {
 });
 
 // CREATE CHAT
-app.post("/api/chats", requireLogin, async (req, res) => {
+app.post("/api/chats", requireGuest, async (req, res) => {
   try {
-    const chats = await readChats(req.session.user.id);
+    const chats = await readChats(req.guestId);
 
     const chat = {
       id: randomUUID(),
@@ -440,7 +316,7 @@ app.post("/api/chats", requireLogin, async (req, res) => {
     };
 
     chats.unshift(chat);
-    await saveChats(req.session.user.id, chats);
+    await saveChats(req.guestId, chats);
 
     res.status(201).json(chat);
   } catch {
@@ -449,9 +325,9 @@ app.post("/api/chats", requireLogin, async (req, res) => {
 });
 
 // UPDATE CHAT
-app.put("/api/chats/:id", requireLogin, async (req, res) => {
+app.put("/api/chats/:id", requireGuest, async (req, res) => {
   try {
-    const chats = await readChats(req.session.user.id);
+    const chats = await readChats(req.guestId);
     const chat = chats.find(item => item.id === req.params.id);
 
     if (!chat) {
@@ -483,7 +359,7 @@ app.put("/api/chats/:id", requireLogin, async (req, res) => {
 
     chat.updatedAt = new Date().toISOString();
 
-    await saveChats(req.session.user.id, chats);
+    await saveChats(req.guestId, chats);
     res.json(chat);
   } catch {
     res.status(500).json({ error: "Could not update chat" });
@@ -491,16 +367,16 @@ app.put("/api/chats/:id", requireLogin, async (req, res) => {
 });
 
 // DELETE CHAT
-app.delete("/api/chats/:id", requireLogin, async (req, res) => {
+app.delete("/api/chats/:id", requireGuest, async (req, res) => {
   try {
-    const chats = await readChats(req.session.user.id);
+    const chats = await readChats(req.guestId);
     const updated = chats.filter(item => item.id !== req.params.id);
 
     if (updated.length === chats.length) {
       return res.status(404).json({ error: "Chat not found" });
     }
 
-    await saveChats(req.session.user.id, updated);
+    await saveChats(req.guestId, updated);
     res.json({ success: true });
   } catch {
     res.status(500).json({ error: "Could not delete chat" });
