@@ -1,0 +1,553 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MOHIT XIT AI</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080e19;color:#eef6ff;
+ font-family:Arial,sans-serif;height:100dvh;
+ display:flex;overflow:hidden
+}
+button{cursor:pointer;font:inherit}
+.sidebar{
+ width:260px;background:#0d1726;border-right:1px solid #20334a;
+ padding:18px;display:flex;flex-direction:column;
+ transition:.25s;flex-shrink:0
+}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+.logo{
+ width:44px;height:44px;border-radius:14px;
+ display:grid;place-items:center;font-weight:900;color:#06111e;
+ background:linear-gradient(135deg,#00e5ff,#6375ff);
+ box-shadow:0 0 22px #00cfff55
+}
+.brand h2{font-size:16px;margin:0 0 5px}
+.brand small{color:#55dcae;font-size:11px}
+.newchat{
+ padding:13px;border:1px solid #1d7895;border-radius:12px;
+ color:#54ddff;background:#102a3b;text-align:left;
+ margin-bottom:20px
+}
+.side-label{font-size:11px;color:#70849d;margin:10px 0}
+.side-info{
+ margin-top:auto;padding:13px;border-radius:13px;
+ background:#142338;color:#a9bdd2;font-size:12px
+}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{
+ height:68px;display:flex;align-items:center;justify-content:space-between;
+ padding:0 20px;border-bottom:1px solid #1c2b40;
+ background:#0b1422
+}
+.top-title{font-weight:bold;font-size:15px}
+.online{color:#54dca9;font-size:11px;margin-top:5px}
+.icon-btn{
+ border:1px solid #263b54;background:#122035;
+ color:#bdefff;border-radius:10px;padding:9px 12px
+}
+.content{
+ flex:1;overflow-y:auto;padding:24px 16px;
+ display:flex;flex-direction:column;align-items:center
+}
+.welcome{width:100%;max-width:760px;margin:auto 0}
+.hero{text-align:center;margin-bottom:30px}
+.hero-logo{
+ width:76px;height:76px;border-radius:25px;margin:0 auto 20px;
+ display:grid;place-items:center;font-size:29px;font-weight:900;
+ color:#04121c;background:linear-gradient(135deg,#00e5ff,#6573ff);
+ box-shadow:0 0 45px #00cfff35
+}
+.hero h1{font-size:30px;margin:0 0 12px}
+.gradient{
+ background:linear-gradient(90deg,#39dfff,#9a9aff);
+ -webkit-background-clip:text;background-clip:text;color:transparent
+}
+.hero p{color:#8fa4bc;font-size:14px;line-height:1.6}
+.cards{
+ display:grid;grid-template-columns:repeat(2,1fr);gap:12px
+}
+.card{
+ padding:17px;background:#101d2e;border:1px solid #243950;
+ border-radius:15px;text-align:left;color:#fff;
+ transition:.2s
+}
+.card:active{transform:scale(.98);border-color:#20c9ee}
+.card .symbol{font-size:23px;margin-bottom:12px}
+.card strong{display:block;font-size:14px;margin-bottom:6px}
+.card small{color:#879db5;font-size:11px}
+.messages{
+ width:100%;max-width:800px;display:flex;flex-direction:column;gap:17px
+}
+.message{
+ max-width:88%;padding:14px 16px;border-radius:17px;
+ line-height:1.6;font-size:14px;white-space:pre-wrap;
+ overflow-wrap:anywhere
+}
+.user{
+ align-self:flex-end;background:#12466a;
+ border:1px solid #1c668e;border-bottom-right-radius:5px
+}
+.ai{
+ align-self:flex-start;background:#142236;
+ border:1px solid #263d57;border-bottom-left-radius:5px
+}
+.ai-label{font-size:10px;color:#50d9ff;margin-bottom:7px}
+.composer-wrap{
+ padding:13px 16px 18px;background:#0b1422;
+ border-top:1px solid #1d3046
+}
+.composer{
+ max-width:800px;margin:auto;display:flex;gap:9px;
+ padding:8px;background:#111f31;border:1px solid #2a4059;
+ border-radius:16px
+}
+.composer input{
+ flex:1;min-width:0;border:0;outline:0;background:transparent;
+ color:#fff;padding:10px;font-size:14px
+}
+.composer input::placeholder{color:#71859d}
+.send{
+ width:44px;height:44px;border:0;border-radius:12px;
+ color:#04131d;background:#13c9ed;font-weight:bold
+}
+.send:disabled{opacity:.45}
+.footer{
+ text-align:center;color:#657b94;font-size:10px;
+ margin-top:10px
+}
+#status{font-size:11px;color:#8ca5bc;max-width:800px;margin:0 auto 7px}
+@media(max-width:650px){
+ .sidebar{display:none}
+ .topbar{height:60px;padding:0 13px}
+ .content{padding:20px 13px}
+ .hero h1{font-size:25px}
+ .cards{gap:9px}
+ .card{padding:13px}
+ .message{max-width:94%}
+ .composer-wrap{padding:10px}
+}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+ <div class="brand">
+  <div class="logo">MX</div>
+  <div>
+   <h2>MOHIT XIT AI</h2>
+   <small>● AI ASSISTANT</small>
+  </div>
+ </div>
+
+ <button class="newchat" id="newChat">＋ &nbsp; New Chat</button>
+ <div class="side-label">YOUR ASSISTANT</div>
+ <div style="color:#a9bdd2;font-size:13px;padding:9px">✦ &nbsp; MOHIT XIT AI</div>
+
+ <div class="side-info">
+  <strong style="color:#fff">MOHIT XIT AI</strong>
+  <p>आपका Personal AI Assistant</p>
+  <span style="color:#55dcae">● System Ready</span>
+ </div>
+</aside>
+
+<main class="main">
+ <header class="topbar">
+  <div>
+   <div class="top-title">MOHIT XIT AI</div>
+   <div class="online">● AI Assistant Online</div>
+  </div>
+  <button class="icon-btn" id="newTop">＋ New Chat</button>
+ </header>
+
+ <section class="content" id="content">
+  <div class="welcome" id="welcome">
+   <div class="hero">
+    <div class="hero-logo">MX</div>
+    <h1>Hello, <span class="gradient">Mohit!</span></h1>
+    <p>Welcome to MOHIT XIT AI.<br>
+    आज मैं आपकी किस तरह मदद कर सकता हूँ?</p>
+   </div>
+
+   <div class="cards">
+    <button class="card" data-prompt="मुझे एक वेबसाइट बनाने में मदद करो।">
+     <div class="symbol">💻</div>
+     <strong>Coding Assistant</strong>
+     <small>कोडिंग और प्रोग्रामिंग</small>
+    </button>
+    <button class="card" data-prompt="मुझे एक नए क्रिएटिव प्रोजेक्ट का आइडिया दो।">
+     <div class="symbol">✨</div>
+     <strong>Creative Ideas</strong>
+     <small>नए आइडिया और क्रिएशन</small>
+    </button>
+    <button class="card" data-prompt="इस विषय को आसान भाषा में समझाओ।">
+     <div class="symbol">📚</div>
+     <strong>Learn Something</strong>
+     <small>सीखें और समझें</small>
+    </button>
+    <button class="card" data-prompt="मेरे लिए एक शानदार कंटेंट प्लान बनाओ।">
+     <div class="symbol">🚀</div>
+     <strong>Content Creator</strong>
+     <small>कंटेंट और प्लानिंग</small>
+    </button>
+   </div>
+  </div>
+
+  <div class="messages" id="messages"></div>
+ </section>
+
+ <div class="composer-wrap">
+  <div id="status">● Ready to help</div>
+  <form class="composer" id="form">
+   <input id="message" placeholder="Ask MOHIT XIT AI anything..." autocomplete="off">
+   <button class="send" id="send" type="submit">➤</button>
+  </form>
+  <div class="footer">MOHIT XIT AI · Powered by Gemini</div>
+ </div>
+</main>
+
+<script>
+
+const form = document.getElementById("form");
+const input = document.getElementById("message");
+const send = document.getElementById("send");
+const messages = document.getElementById("messages");
+const welcome = document.getElementById("welcome");
+const content = document.getElementById("content");
+const statusBox = document.getElementById("status");
+
+let history = [];
+let chats = [];
+let currentChatId = null;
+let busy = false;
+
+const historyButton = document.createElement("button");
+historyButton.textContent = "☰ Chat History";
+  "background:linear-gradient(135deg,#142b42,#102033);color:#55dfff;border:1px solid #28516b;border-radius:10px;padding:8px 12px;margin:0 0 0 8px;font-size:12px;font-weight:600;white-space:nowrap;width:auto;flex-shrink:0;";document.querySelector(".topbar").appendChild(historyButton);
+
+const historyPanel = document.createElement("div");
+historyPanel.style.cssText =
+  "display:none;position:fixed;z-index:20;top:65px;left:10px;right:10px;max-height:65vh;overflow:auto;background:#0e1b2b;border:1px solid #29435d;border-radius:14px;padding:12px;";
+document.body.appendChild(historyPanel);
+
+async function api(url, options = {}) {
+  const response = await fetch(url, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...(options.headers || {})
+    }
+  });
+
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || "Request failed");
+  return data;
+}
+
+
+function renderAIText(body, text) {
+  body.replaceChildren();
+  const parts = text.split(/```/);
+
+  parts.forEach((part, index) => {
+    if (index % 2 === 0) {
+      const paragraph = document.createElement("div");
+      paragraph.style.whiteSpace = "pre-wrap";
+      paragraph.textContent = part;
+      body.appendChild(paragraph);
+    } else {
+      const newline = part.indexOf("\n");
+      const language = newline >= 0
+        ? part.slice(0, newline).trim() || "code"
+        : "code";
+      const code = newline >= 0 ? part.slice(newline + 1) : part;
+
+      const wrapper = document.createElement("div");
+      wrapper.className = "code-block";
+
+      const header = document.createElement("div");
+      header.className = "code-header";
+
+      const lang = document.createElement("span");
+      lang.textContent = language;
+
+      const copy = document.createElement("button");
+      copy.className = "copy-code";
+      copy.textContent = "Copy Code";
+
+      const download = document.createElement("button");
+      download.className = "copy-code";
+      download.textContent = "Download Code";
+      download.addEventListener("click", () => {
+        const extensions = {
+          python: "py", javascript: "js", js: "js",
+          html: "html", css: "css", java: "java",
+          json: "json", bash: "sh", shell: "sh"
+        };
+        const ext = extensions[language.toLowerCase()] || "txt";
+        const blob = new Blob([code], {type: "text/plain"});
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "mohit-xit-code." + ext;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+
+      const pre = document.createElement("pre");
+      const codeElement = document.createElement("code");
+      codeElement.textContent = code;
+
+      copy.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(code);
+          copy.textContent = "Copied!";
+        } catch {
+          copy.textContent = "Copy Failed";
+        }
+      });
+
+      pre.appendChild(codeElement);
+      header.appendChild(lang);
+      header.appendChild(copy);
+      header.appendChild(download);
+      wrapper.appendChild(header);
+      wrapper.appendChild(pre);
+      body.appendChild(wrapper);
+    }
+  });
+}
+
+function addMessage(text, role) {
+  welcome.style.display = "none";
+
+  const box = document.createElement("div");
+  box.className = "message " + (role === "model" ? "ai" : "user");
+
+  if (role === "model") {
+    const label = document.createElement("div");
+    label.className = "ai-label";
+    label.textContent = "✦ MOHIT XIT AI";
+    box.appendChild(label);
+  }
+
+  const body = document.createElement("div");
+  body.textContent = text;
+  box.appendChild(body);
+  messages.appendChild(box);
+
+  content.scrollTop = content.scrollHeight;
+  return body;
+}
+
+function renderHistory() {
+  historyPanel.innerHTML = "";
+
+  const heading = document.createElement("strong");
+  heading.textContent = "Your Saved Chats";
+  heading.style.color = "#55d9f5";
+  historyPanel.appendChild(heading);
+
+  if (!chats.length) {
+    const empty = document.createElement("p");
+    empty.textContent = "अभी कोई पुरानी चैट नहीं है।";
+    empty.style.color = "#a9bdd2";
+    historyPanel.appendChild(empty);
+    return;
+  }
+
+  chats.forEach(chat => {
+    const row = document.createElement("div");
+    row.style.cssText =
+      "display:flex;gap:8px;align-items:center;margin-top:10px;";
+
+    const open = document.createElement("button");
+    open.textContent = chat.title || "New Chat";
+    open.style.cssText =
+      "flex:1;min-width:0;text-align:left;background:#142236;color:white;border:1px solid #29435d;padding:12px;border-radius:9px;overflow:hidden;";
+    open.addEventListener("click", () => loadChat(chat.id));
+
+    const del = document.createElement("button");
+    del.textContent = "Delete";
+    del.style.cssText =
+      "background:#47232d;color:#ffb4bd;border:0;padding:10px;border-radius:9px;";
+    del.addEventListener("click", () => deleteChat(chat.id));
+
+    row.append(open, del);
+    historyPanel.appendChild(row);
+  });
+}
+
+async function refreshChats() {
+  chats = await api("/api/chats");
+  renderHistory();
+}
+
+async function createChat() {
+  const chat = await api("/api/chats", {
+    method: "POST",
+    body: JSON.stringify({ title: "New Chat" })
+  });
+
+  currentChatId = chat.id;
+  history = [];
+  messages.innerHTML = "";
+  welcome.style.display = "block";
+  await refreshChats();
+}
+
+async function saveChat() {
+  if (!currentChatId) return;
+
+  const firstMessage = history.find(item => item.role === "user");
+  const title = firstMessage
+    ? firstMessage.text.slice(0, 45)
+    : "New Chat";
+
+  await api("/api/chats/" + currentChatId, {
+    method: "PUT",
+    body: JSON.stringify({
+      title,
+      messages: history
+    })
+  });
+
+  await refreshChats();
+}
+
+async function loadChat(id) {
+  try {
+    const chat = chats.find(item => item.id === id);
+    if (!chat) return;
+
+    currentChatId = chat.id;
+    history = Array.isArray(chat.messages) ? [...chat.messages] : [];
+
+    messages.innerHTML = "";
+    welcome.style.display = history.length ? "none" : "block";
+
+    history.forEach(item => addMessage(item.text, item.role));
+
+    historyPanel.style.display = "none";
+    statusBox.textContent = "● Saved chat loaded";
+  } catch (error) {
+    statusBox.textContent = "● " + error.message;
+  }
+}
+
+async function deleteChat(id) {
+  if (!confirm("क्या इस चैट को Delete करना चाहते हो?")) return;
+
+  try {
+    await api("/api/chats/" + id, { method: "DELETE" });
+
+    if (currentChatId === id) {
+      currentChatId = null;
+      history = [];
+      messages.innerHTML = "";
+      welcome.style.display = "block";
+    }
+
+    await refreshChats();
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+async function askAI(value) {
+  const message = value.trim();
+  if (!message || busy) return;
+
+  busy = true;
+  send.disabled = true;
+
+  try {
+    if (!currentChatId) await createChat();
+
+    history.push({ role: "user", text: message });
+    addMessage(message, "user");
+    input.value = "";
+
+    await saveChat();
+
+    const replyBox = addMessage("जवाब तैयार हो रहा है...", "model");
+    statusBox.textContent = "● MOHIT XIT AI is thinking...";
+
+    const data = await api("/api/chat", {
+      method: "POST",
+      body: JSON.stringify({
+        message,
+        history: history.slice(0, -1).slice(-10)
+      })
+    });
+
+    const reply = data.reply || "कोई जवाब नहीं मिला।";
+    renderAIText(replyBox, reply);
+
+    history.push({ role: "model", text: reply });
+    await saveChat();
+
+    statusBox.textContent = "● Connected · Saved";
+  } catch (error) {
+    statusBox.textContent = "● Error: " + error.message;
+  } finally {
+    busy = false;
+    send.disabled = false;
+    input.focus();
+    content.scrollTop = content.scrollHeight;
+  }
+}
+
+async function resetChat() {
+  if (busy) return;
+
+  try {
+    await createChat();
+    historyPanel.style.display = "none";
+    statusBox.textContent = "● New chat ready";
+  } catch (error) {
+    statusBox.textContent = "● " + error.message;
+  }
+}
+
+form.addEventListener("submit", event => {
+  event.preventDefault();
+  askAI(input.value);
+});
+
+document.querySelectorAll("[data-prompt]").forEach(button => {
+  button.addEventListener("click", () => askAI(button.dataset.prompt));
+});
+
+document.getElementById("newChat").addEventListener("click", resetChat);
+document.getElementById("newTop").addEventListener("click", resetChat);
+
+historyButton.addEventListener("click", () => {
+  historyPanel.style.display =
+    historyPanel.style.display === "none" ? "block" : "none";
+});
+
+(async function init() {
+  try {
+    await refreshChats();
+
+    if (chats.length) {
+      await loadChat(chats[0].id);
+    } else {
+      await createChat();
+    }
+  } catch (error) {
+    statusBox.textContent = "● " + error.message;
+  }
+})();
+
+
+</script>
+
+</body>
+</html>

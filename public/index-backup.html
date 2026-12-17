@@ -1,0 +1,201 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MOHIT XIT AI</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #080d16;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      padding: 18px;
+      background: #111c2c;
+      border-bottom: 1px solid #26364b;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg,#00d9ff,#694dff);
+      font-weight: bold;
+      color: #06101b;
+    }
+    header h2 { margin: 0; font-size: 18px; }
+    header small { color: #53e6a2; }
+    #chat {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .welcome {
+      text-align: center;
+      margin: auto 0;
+      color: #a9b8ca;
+    }
+    .welcome h1 { color: #fff; font-size: 25px; }
+    .message {
+      max-width: 88%;
+      padding: 13px 15px;
+      border-radius: 16px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .user {
+      align-self: flex-end;
+      background: #174e75;
+      border-bottom-right-radius: 4px;
+    }
+    .ai {
+      align-self: flex-start;
+      background: #172334;
+      border: 1px solid #293c54;
+      border-bottom-left-radius: 4px;
+    }
+    #status {
+      color: #9aabc0;
+      font-size: 12px;
+      padding: 4px 16px;
+      min-height: 22px;
+    }
+    .input-area {
+      padding: 12px;
+      background: #101a29;
+      border-top: 1px solid #26364b;
+      display: flex;
+      gap: 9px;
+    }
+    input {
+      flex: 1;
+      min-width: 0;
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid #34465e;
+      background: #0a1220;
+      color: white;
+      outline: none;
+      font-size: 15px;
+    }
+    button {
+      border: 0;
+      border-radius: 14px;
+      padding: 0 19px;
+      background: #00c8ef;
+      color: #06101b;
+      font-weight: bold;
+      font-size: 15px;
+    }
+    button:disabled { opacity: .5; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">MX</div>
+    <div>
+      <h2>MOHIT XIT AI</h2>
+      <small>● AI Assistant Online</small>
+    </div>
+  </header>
+
+  <main id="chat">
+    <div class="welcome" id="welcome">
+      <h1>Welcome to MOHIT XIT AI</h1>
+      <p>नमस्ते! मैं आपकी किस तरह मदद कर सकता हूँ?</p>
+    </div>
+  </main>
+
+  <div id="status"></div>
+
+  <form class="input-area" id="form">
+    <input id="message" type="text"
+      placeholder="अपना सवाल लिखें..." autocomplete="off">
+    <button id="send" type="submit">Send</button>
+  </form>
+
+  <script>
+    const chat = document.getElementById("chat");
+    const form = document.getElementById("form");
+    const input = document.getElementById("message");
+    const send = document.getElementById("send");
+    const statusText = document.getElementById("status");
+
+    const history = [];
+
+    function addMessage(text, role) {
+      document.getElementById("welcome")?.remove();
+
+      const div = document.createElement("div");
+      div.className = "message " + role;
+      div.textContent = text;
+      chat.appendChild(div);
+      chat.scrollTop = chat.scrollHeight;
+      return div;
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const message = input.value.trim();
+      if (!message || send.disabled) return;
+
+      addMessage(message, "user");
+      input.value = "";
+      send.disabled = true;
+      statusText.textContent = "MOHIT XIT AI जवाब तैयार कर रहा है...";
+
+      const loading = addMessage("सोच रहा हूँ...", "ai");
+
+      try {
+        const response = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message,
+            history: history.slice(-10)
+          })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || "AI service error");
+        }
+
+        loading.textContent = data.reply || "कोई जवाब नहीं मिला।";
+
+        history.push(
+          { role: "user", text: message },
+          { role: "model", text: data.reply || "" }
+        );
+
+        statusText.textContent = "● Connected";
+      } catch (error) {
+        loading.textContent = "माफ़ कीजिए, जवाब नहीं मिल पाया। " + error.message;
+        statusText.textContent = "Connection error";
+      } finally {
+        send.disabled = false;
+        input.focus();
+        chat.scrollTop = chat.scrollHeight;
+      }
+    });
+  </script>
+</body>
+</html>
+
