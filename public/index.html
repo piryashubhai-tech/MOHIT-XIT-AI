@@ -294,8 +294,10 @@ historyPanel.style.cssText =
   "display:none;position:fixed;z-index:20;top:65px;left:10px;right:10px;max-height:65vh;overflow:auto;background:#0e1b2b;border:1px solid #29435d;border-radius:14px;padding:12px;";
 document.body.appendChild(historyPanel);
 
+const API_BASE = "https://mohit-xit-ai.onrender.com";
+
 async function api(url, options = {}) {
-  const response = await fetch(url, {
+  const response = await fetch(API_BASE + url, {
     ...options,
     credentials: "same-origin",
     headers: {
@@ -580,7 +582,7 @@ async function askAI(value) {
     const replyBox = addMessage("जवाब तैयार हो रहा है...", "model");
     statusBox.textContent = "● MOHIT XIT AI is thinking...";
 
-    const response = await fetch("/api/chat/stream", {
+    const response = await fetch(API_BASE + "/api/chat/stream", {
       method: "POST",
       credentials: "same-origin",
       headers: { "Content-Type": "application/json", "X-Guest-ID": GUEST_ID },
